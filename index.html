@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>看看你的原生家庭创伤在哪里｜完整版在线测试</title>
+<meta name="description" content="原生家庭创伤自我觉察测试（完整版），用于理解早期家庭经验如何影响你的关系、情绪与自我价值感。" />
+
+<style>
+:root{
+  --bg:#0b0f17;--card:#121a2a;--text:#e8eefc;--muted:#a9b7d6;
+  --line:#27324a;--accent:#7aa2ff;--accent2:#a0ffcc;
+  --radius:18px;--shadow:0 12px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  background:linear-gradient(180deg,#070a10,var(--bg));
+  color:var(--text);
+}
+.wrap{max-width:900px;margin:0 auto;padding:24px}
+h1{margin:0 0 8px;font-size:30px}
+.sub{color:var(--muted);margin-bottom:22px}
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:22px;
+  box-shadow:var(--shadow);
+}
+.q-title{font-size:20px;margin-bottom:16px}
+.opt{
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:12px;
+  cursor:pointer;
+}
+.opt:hover{border-color:var(--accent)}
+.progress{height:10px;background:#1b243b;border-radius:999px;overflow:hidden;margin-bottom:18px}
+.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+button{
+  margin-top:18px;padding:12px 20px;border:none;border-radius:14px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  font-weight:600;cursor:pointer;
+}
+.muted{color:var(--muted)}
+.hide{display:none}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <h1>看看你的原生家庭创伤在哪里</h1>
+  <p class="sub">
+    本测试为<strong>自我觉察工具</strong>，不构成心理诊断。请根据你<strong>近几年最真实的状态</strong>作答。
+  </p>
+  <div class="card">
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div id="app"></div>
+  </div>
+</div>
+
+<script>
+const labels = {
+  neglect:"情感忽视",
+  attachment:"关系焦虑 / 不安全依恋",
+  perfection:"苛责与完美主义",
+  boundaries:"边界混乱 / 过度承担",
+  trust:"信任感受损",
+  expression:"情绪表达受限"
+};
+
+const questions = [
+  {q:"当你难过时，你更可能？",a:[
+    {t:"自己消化，不太说",w:{neglect:2,expression:1}},
+    {t:"特别渴望被安慰",w:{attachment:2}},
+    {t:"先解决事情再说情绪",w:{perfection:1}},
+    {t:"忍着，最后爆发",w:{expression:2}}
+  ]},
+  {q:"当你犯错时，第一反应是？",a:[
+    {t:"强烈自责，觉得自己很差",w:{perfection:2}},
+    {t:"担心别人会离开我",w:{attachment:2}},
+    {t:"假装没事继续撑",w:{neglect:1}},
+    {t:"压抑愤怒或委屈",w:{expression:1}}
+  ]},
+  {q:"在关系中，你更常？",a:[
+    {t:"照顾和承担对方的情绪",w:{boundaries:2}},
+    {t:"反复确认对方是否在意",w:{attachment:2}},
+    {t:"保持距离，难完全信任",w:{trust:2}},
+    {t:"努力表现得很好",w:{perfection:1}}
+  ]},
+  {q:"当别人向你求助时？",a:[
+    {t:"很难拒绝",w:{boundaries:2}},
+    {t:"先想自己做得够不够好",w:{perfection:1}},
+    {t:"会担心被利用",w:{trust:1}},
+    {t:"会直接说明自己的状态",w:{}}
+  ]},
+  {q:"你如何看待“被需要”？",a:[
+    {t:"被需要让我有价值",w:{boundaries:2,attachment:1}},
+    {t:"会有压力，怕做不好",w:{perfection:2}},
+    {t:"我不太习惯被需要",w:{neglect:1}},
+    {t:"容易混乱或逃避",w:{trust:1}}
+  ]},
+  {q:"你表达不满时更像？",a:[
+    {t:"憋着不说",w:{expression:2}},
+    {t:"拐弯抹角暗示",w:{expression:1,attachment:1}},
+    {t:"一说就爆",w:{expression:2}},
+    {t:"尽量冷静讲道理",w:{trust:1}}
+  ]},
+  {q:"当关系出现裂痕？",a:[
+    {t:"很害怕失去",w:{attachment:2}},
+    {t:"下意识拉开距离",w:{trust:2}},
+    {t:"拼命修复",w:{boundaries:1,perfection:1}},
+    {t:"表面没事，内心失落",w:{neglect:2}}
+  ]},
+  {q:"你更习惯的家庭角色是？",a:[
+    {t:"懂事、成熟的那一个",w:{boundaries:2}},
+    {t:"表现优秀的那一个",w:{perfection:2}},
+    {t:"不添麻烦的那一个",w:{neglect:2}},
+    {t:"情绪多的那一个",w:{expression:1,attachment:1}}
+  ]},
+  {q:"你对亲密的矛盾感是？",a:[
+    {t:"想靠近又怕受伤",w:{attachment:1,trust:1}},
+    {t:"更习惯付出而非索取",w:{boundaries:2}},
+    {t:"担心自己不够好",w:{perfection:2}},
+    {t:"不太清楚自己要什么",w:{neglect:2}}
+  ]},
+  {q:"被忽视时你的反应？",a:[
+    {t:"麻木或冷下来",w:{neglect:2}},
+    {t:"变得更黏人",w:{attachment:2}},
+    {t:"更努力证明自己",w:{perfection:2}},
+    {t:"压抑委屈",w:{expression:1}}
+  ]},
+  {q:"你如何处理情绪？",a:[
+    {t:"不太会表达",w:{expression:2}},
+    {t:"情绪来得很猛",w:{expression:1}},
+    {t:"习惯压下去",w:{neglect:1}},
+    {t:"转化为行动或责任",w:{boundaries:1}}
+  ]},
+  {q:"你如何看待依赖？",a:[
+    {t:"依赖让我焦虑",w:{trust:2}},
+    {t:"我很害怕没人要",w:{attachment:2}},
+    {t:"我更愿意别人依赖我",w:{boundaries:2}},
+    {t:"我不太会依赖",w:{neglect:1}}
+  ]},
+  {q:"你对失败的态度？",a:[
+    {t:"不能接受",w:{perfection:2}},
+    {t:"觉得自己一无是处",w:{neglect:1,perfection:1}},
+    {t:"担心被抛弃",w:{attachment:2}},
+    {t:"表面没事内心受伤",w:{expression:1}}
+  ]},
+  {q:"你更常感到？",a:[
+    {t:"孤独",w:{neglect:2}},
+    {t:"焦虑",w:{attachment:1}},
+    {t:"压力大",w:{perfection:1}},
+    {t:"委屈",w:{expression:1}}
+  ]},
+  {q:"当别人情绪不好？",a:[
+    {t:"我会负责安抚",w:{boundaries:2}},
+    {t:"我会很紧张",w:{attachment:1}},
+    {t:"我会想逃离",w:{trust:1}},
+    {t:"我会压下自己的感受",w:{expression:1}}
+  ]},
+  {q:"你是否允许自己脆弱？",a:[
+    {t:"很难",w:{perfection:2}},
+    {t:"只在极少数人面前",w:{trust:1}},
+    {t:"我会隐藏",w:{neglect:1}},
+    {t:"容易情绪外露",w:{expression:1}}
+  ]},
+  {q:"当你需要帮助？",a:[
+    {t:"很难开口",w:{neglect:2}},
+    {t:"怕被拒绝",w:{attachment:2}},
+    {t:"担心欠人情",w:{boundaries:1}},
+    {t:"会反复确认",w:{perfection:1}}
+  ]},
+  {q:"你如何看待爱？",a:[
+    {t:"需要努力换取",w:{perfection:2}},
+    {t:"随时可能失去",w:{attachment:2}},
+    {t:"不太真实或不可靠",w:{trust:2}},
+    {t:"我不太敢期待",w:{neglect:2}}
+  ]}
+];
+
+let index = 0;
+let scores = {neglect:0,attachment:0,perfection:0,boundaries:0,trust:0,expression:0};
+const app = document.getElementById("app");
+const bar = document.getElementById("bar");
+
+function render(){
+  bar.style.width = ((index)/questions.length*100)+"%";
+  if(index < questions.length){
+    const q = questions[index];
+    app.innerHTML = `<div class="q-title">${q.q}</div>` +
+      q.a.map((o,i)=>`<div class="opt" onclick="choose(${i})">${o.t}</div>`).join("") +
+      `<div class="muted">第 ${index+1} / ${questions.length} 题</div>`;
+  }else{
+    showResult();
+  }
+}
+
+function choose(i){
+  const w = questions[index].a[i].w;
+  for(const k in w){ scores[k]+=w[k]; }
+  index++;
+  render();
+}
+
+function showResult(){
+  const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const top = sorted[0][0];
+  const second = sorted[1][0];
+  app.innerHTML = `
+    <h2>你的原生家庭影响核心主题是：</h2>
+    <h1>${labels[top]}</h1>
+    <p class="muted">同时，你在 <b>${labels[second]}</b> 这一维度上也有明显影响。</p>
+    <p><b>重要提醒：</b>这些模式不是你的错，它们曾帮助你生存。</p>
+    <button onclick="location.reload()">重新测试</button>
+  `;
+  bar.style.width = "100%";
+}
+
+render();
+</script>
+</body>
+</html>
